@@ -89,11 +89,13 @@ func (gmx *Gomuks) SendPushNotifications(sync *jsoncmd.SyncComplete) {
 	var push PushNotification
 	for roomID, room := range sync.Rooms {
 		if room.DismissNotifications {
-			push.Dismiss = append(push.Dismiss, PushDismiss{
-				RoomID:   roomID,
-				ReadUpTo: room.DismissUpTo,
-				Ts:       room.DismissUpToTS,
-			})
+			if shouldPushDismiss(roomID) {
+				push.Dismiss = append(push.Dismiss, PushDismiss{
+					RoomID:   roomID,
+					ReadUpTo: room.DismissUpTo,
+					Ts:       room.DismissUpToTS,
+				})
+			}
 			if gmx.DesktopKey != "" {
 				emitDesktopDismiss(roomID)
 			}
@@ -128,6 +130,7 @@ func (gmx *Gomuks) SendPushNotifications(sync *jsoncmd.SyncComplete) {
 			}
 			push.RawMessages = append(push.RawMessages, msgJSON)
 			push.OrigMessages = append(push.OrigMessages, msg)
+			markMessagePushed(roomID)
 		}
 	}
 	if ctx == nil {
