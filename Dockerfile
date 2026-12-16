@@ -1,7 +1,7 @@
 ARG DOCKER_HUB="docker.io"
 
 # The wasm module and the generated command spec are inputs to the frontend build.
-FROM ${DOCKER_HUB}/golang:1.26-alpine AS wasm
+FROM ${DOCKER_HUB}/golang:1.27-alpine AS wasm
 
 RUN apk add --no-cache git
 WORKDIR /build
@@ -20,7 +20,7 @@ COPY --from=wasm /build/web/src/api/wasm/_gomuks.wasm ./web/src/api/wasm/
 COPY --from=wasm /build/web/src/api/types/stdcommands.json /build/web/src/api/types/stdcommands.d.ts ./web/src/api/types/
 RUN cd web && npm run build
 
-FROM ${DOCKER_HUB}/golang:1.26-alpine AS builder
+FROM ${DOCKER_HUB}/golang:1.27-alpine AS builder
 
 # build-base is needed for the cgo sqlite driver.
 RUN apk add --no-cache git build-base
