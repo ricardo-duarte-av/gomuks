@@ -89,6 +89,7 @@ func (gmx *Gomuks) SendPushNotifications(sync *jsoncmd.SyncComplete) {
 	var push PushNotification
 	for roomID, room := range sync.Rooms {
 		if room.DismissNotifications {
+			gmx.cancelForkHeldPushes(roomID)
 			if shouldPushDismiss(roomID) {
 				push.Dismiss = append(push.Dismiss, PushDismiss{
 					RoomID:   roomID,
@@ -130,7 +131,6 @@ func (gmx *Gomuks) SendPushNotifications(sync *jsoncmd.SyncComplete) {
 			}
 			push.RawMessages = append(push.RawMessages, msgJSON)
 			push.OrigMessages = append(push.OrigMessages, msg)
-			markMessagePushed(roomID)
 		}
 	}
 	if ctx == nil {
@@ -139,6 +139,7 @@ func (gmx *Gomuks) SendPushNotifications(sync *jsoncmd.SyncComplete) {
 			Logger().WithContext(context.Background())
 	}
 	gmx.addForkInvitePushes(ctx, sync, &push)
+	gmx.holdForkMessagePushes(&push)
 	if len(push.Dismiss) == 0 && len(push.RawMessages) == 0 && len(push.RawInvites) == 0 {
 		return
 	}
