@@ -146,6 +146,9 @@ jobs:
         env:
           # GITHUB_TOKEN is refused issue creation on this fork, so use the PAT.
           GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          # Without this, gh resolves a fork checkout to its parent and files the
+          # issue on upstream gomuks/gomuks (see gomuks/gomuks#794). Always file here.
+          GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title="Upstream sync needs attention"
