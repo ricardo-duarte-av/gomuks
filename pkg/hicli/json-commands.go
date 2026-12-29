@@ -211,6 +211,9 @@ func (h *HiClient) handleJSONCommand(ctx context.Context, req *JSONCommand) (any
 	case jsoncmd.ReqGetCommandDefinitions:
 		return jsoncmd.GetCommandDefinitions.RunCtx(ctx, req.Data, h.API.GetCommandDefinitions)
 	default:
+		if resp, ok, err := h.handleForkJSONCommand(ctx, req); ok {
+			return resp, err
+		}
 		return nil, fmt.Errorf("unknown command %q", req.Command)
 	}
 }
