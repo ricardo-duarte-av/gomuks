@@ -53,7 +53,7 @@ func makeMessages(count, size int) ([]json.RawMessage, []*PushNewMessage) {
 
 func collectSplit(pn *PushNotification) []*PushNotification {
 	var out []*PushNotification
-	for chunk := range pn.Split {
+	for chunk := range pn.Split(len(pn.RawMessages)) {
 		out = append(out, chunk)
 	}
 	return out
@@ -140,5 +140,28 @@ func TestPushNotificationSplit_SilentMessageIsImportant(t *testing.T) {
 	}
 	if !chunks[0].HasImportant {
 		t.Error("expected a push with a message to be marked important")
+	}
+}
+
+func TestPushNotificationSplit_OneMessagePerPush(t *testing.T) {
+	raw, orig := makeMessages(3, 10)
+	dismisses := makeDismisses(4)
+	pn := &PushNotification{RawMessages: raw, OrigMessages: orig, Dismiss: slices.Clone(dismisses)}
+	var chunks []*PushNotification
+	for chunk := range pn.Split(1) {
+		chunks = append(chunks, chunk)
+	}
+	if len(chunks) != 3 {
+		t.Fatalf("expected 3 pushes, got %d", len(chunks))
+	}
+	var gotDismisses []PushDismiss
+	for _, chunk := range chunks {
+		if len(chunk.RawMessages) != 1 {
+			t.Errorf("expected 1 message per push, got %d", len(chunk.RawMessages))
+		}
+		gotDismisses = append(gotDismisses, chunk.Dismiss...)
+	}
+	if !slices.Equal(gotDismisses, dismisses) {
+		t.Errorf("each dismissal should be sent exactly once, got %v", gotDismisses)
 	}
 }

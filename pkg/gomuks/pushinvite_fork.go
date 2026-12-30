@@ -109,9 +109,11 @@ func (gmx *Gomuks) addForkInvitePushes(ctx context.Context, sync *jsoncmd.SyncCo
 func (gmx *Gomuks) sendForkInvitePushes(ctx context.Context, pushRegs []*database.PushRegistration, push *PushNotification) {
 	for _, raw := range push.RawInvites {
 		gmx.SendPushNotification(ctx, pushRegs, &PushNotification{
-			RawInvites:   []json.RawMessage{raw},
-			ImageAuth:    push.ImageAuth,
-			HasImportant: true,
+			Timestamp:       push.Timestamp,
+			RawInvites:      []json.RawMessage{raw},
+			ImageAuth:       push.ImageAuth,
+			ImageAuthExpiry: push.ImageAuthExpiry,
+			HasImportant:    true,
 		})
 	}
 }

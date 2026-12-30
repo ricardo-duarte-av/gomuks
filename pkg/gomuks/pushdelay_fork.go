@@ -184,10 +184,9 @@ func (gmx *Gomuks) sendHeldPushes(due []heldPush) {
 		zerolog.Ctx(ctx).Err(err).Msg("Failed to get push registrations")
 		return
 	}
+	push.Timestamp = jsontime.UnixMilliNow()
 	exp := time.Now().Add(24 * time.Hour)
 	push.ImageAuth = gmx.generateImageToken(24 * time.Hour)
 	push.ImageAuthExpiry = ptr.Ptr(jsontime.UM(exp))
-	for notif := range push.Split {
-		gmx.SendPushNotification(ctx, pushRegs, notif)
-	}
+	gmx.splitAndSendPush(ctx, pushRegs, &push)
 }
