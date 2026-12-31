@@ -119,13 +119,15 @@ func (gmx *Gomuks) pushQueue() *pushHoldQueue {
 	return forkPushQueue
 }
 
-// holdForkMessagePushes queues the message pushes of push to be sent later, leaving only calls in
-// push to be sent now, as a ring a few seconds late is worse than an extra push.
+// holdForkMessagePushes queues the message pushes of push to be sent later, leaving only call
+// pushes (started or ended calls that don't ring) in push to be sent now, as a call shown a few
+// seconds late is worse than an extra push. Ringing calls never reach this: upstream sends them
+// as pushes of their own.
 func (gmx *Gomuks) holdForkMessagePushes(push *PushNotification) {
 	var heldRaws, nowRaws []json.RawMessage
 	var heldMsgs, nowMsgs []*PushNewMessage
 	for i, msg := range push.OrigMessages {
-		if msg.RTC != nil {
+		if msg.Call != nil {
 			nowRaws = append(nowRaws, push.RawMessages[i])
 			nowMsgs = append(nowMsgs, msg)
 			markMessagePushed(msg.RoomID)
@@ -188,5 +190,5 @@ func (gmx *Gomuks) sendHeldPushes(due []heldPush) {
 	exp := time.Now().Add(24 * time.Hour)
 	push.ImageAuth = gmx.generateImageToken(24 * time.Hour)
 	push.ImageAuthExpiry = ptr.Ptr(jsontime.UM(exp))
-	gmx.splitAndSendPush(ctx, pushRegs, &push)
+	gmx.splitAndSendPush(ctx, pushRegs, &push, nil)
 }

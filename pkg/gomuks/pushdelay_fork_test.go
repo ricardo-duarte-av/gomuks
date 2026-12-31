@@ -128,7 +128,7 @@ func TestPushHold_CallsNotHeld(t *testing.T) {
 	resetMessagePushed(t)
 
 	raws, msgs := testMsgs("!call", "!text")
-	msgs[0].RTC = &PushRTCNotification{}
+	msgs[0].Call = &PushCall{}
 	push := &PushNotification{RawMessages: raws, OrigMessages: msgs}
 	(&Gomuks{}).holdForkMessagePushes(push)
 	if len(push.OrigMessages) != 1 || push.OrigMessages[0].RoomID != "!call" {
